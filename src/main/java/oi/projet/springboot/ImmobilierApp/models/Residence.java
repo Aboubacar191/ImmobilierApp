@@ -10,6 +10,7 @@ import lombok.*;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 
@@ -22,7 +23,9 @@ import java.util.List;
 @AllArgsConstructor
 public class Residence implements Serializable {
 
-   public enum Tn {
+
+
+    public enum Tn {
         T1,
         T2,
         T3,
@@ -212,6 +215,9 @@ public class Residence implements Serializable {
  }
 
 
+ public List<Equipement> getEquipementList() {
+  return equipementList;
+ }
 
  public List<ResidenceImage> getResidenceImageList() {
   return residenceImageList;

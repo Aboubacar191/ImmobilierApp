@@ -1,9 +1,6 @@
 package oi.projet.springboot.ImmobilierApp.controller;
 
-import oi.projet.springboot.ImmobilierApp.DTO.PaiementDetailsDTO;
-import oi.projet.springboot.ImmobilierApp.Mapper.PaiementMapper;
 import oi.projet.springboot.ImmobilierApp.Services.PaiementService;
-import oi.projet.springboot.ImmobilierApp.DTO.PaiementDTO;
 import oi.projet.springboot.ImmobilierApp.models.Paiement;
 
 import org.springframework.beans.factory.annotation.Autowired;

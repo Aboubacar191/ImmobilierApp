@@ -1,8 +1,7 @@
 package oi.projet.springboot.ImmobilierApp.controller;
 
-import oi.projet.springboot.ImmobilierApp.DTO.ResidenceDTO;
-import oi.projet.springboot.ImmobilierApp.Mapper.ResidenceMapper;
 import oi.projet.springboot.ImmobilierApp.Services.ResidenceService;
+import oi.projet.springboot.ImmobilierApp.mapper.ResidenceMapper;
 import oi.projet.springboot.ImmobilierApp.models.Residence;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;

@@ -1,8 +1,6 @@
 package oi.projet.springboot.ImmobilierApp.controller;
 
 import oi.projet.springboot.ImmobilierApp.Services.MaintenanceService;
-import oi.projet.springboot.ImmobilierApp.DTO.MaintenanceDTO;
-import oi.projet.springboot.ImmobilierApp.Mapper.MaintenanceMapper;
 import oi.projet.springboot.ImmobilierApp.models.Maintenance;
 import oi.projet.springboot.ImmobilierApp.models.Residence;
 import oi.projet.springboot.ImmobilierApp.repository.ResidenceRepository;

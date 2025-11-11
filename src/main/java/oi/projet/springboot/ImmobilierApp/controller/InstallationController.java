@@ -1,9 +1,6 @@
 package oi.projet.springboot.ImmobilierApp.controller;
 
-import oi.projet.springboot.ImmobilierApp.DTO.InstallationDTO;
-import oi.projet.springboot.ImmobilierApp.Mapper.InstallationMapper;
 import oi.projet.springboot.ImmobilierApp.Services.EquipementService;
-import oi.projet.springboot.ImmobilierApp.Services.InstallationService;
 import oi.projet.springboot.ImmobilierApp.Services.ResidenceService;
 import oi.projet.springboot.ImmobilierApp.models.Residence;
 import oi.projet.springboot.ImmobilierApp.models.Equipement;

@@ -18,6 +18,9 @@ import lombok.*;
 @AllArgsConstructor
 public class Paiement implements Serializable {
 
+
+
+
     public enum method {
         Physique,
         OrangeMoney,
@@ -82,8 +85,9 @@ public class Paiement implements Serializable {
     @Enumerated(EnumType.STRING)
     private TypePaiement typePaiement; // LOYER, CAUTION, EAU, etc.
 
-
-
+    public void setGestionnaire(User gestionnaire) {
+        this.gestionnaire = gestionnaire;
+    }
 
     public Paiement() {
 
@@ -97,5 +101,53 @@ public class Paiement implements Serializable {
         MoisConcerne = moisConcerne;
         DateEnregistrement = LocalDateTime.now();
         this.referenceTranscation = referenceTranscation;
+    }
+
+    public long getIdPaiement() {
+        return idPaiement;
+    }
+
+    public Date getDatePaiement() {
+        return datePaiement;
+    }
+
+    public BigDecimal getMontant() {
+        return montant;
+    }
+
+    public method getModepaiement() {
+        return modepaiement;
+    }
+
+    public Statut getStatut() {
+        return statut;
+    }
+
+    public String getMoisConcerne() {
+        return MoisConcerne;
+    }
+
+    public LocalDateTime getDateEnregistrement() {
+        return DateEnregistrement;
+    }
+
+    public String getReferenceTranscation() {
+        return referenceTranscation;
+    }
+
+    public LocataireProfile getLocataireProfile() {
+        return locataireProfile;
+    }
+
+    public Residence getResidence() {
+        return residence;
+    }
+
+    public User getGestionnaire() {
+        return gestionnaire;
+    }
+
+    public TypePaiement getTypePaiement() {
+        return typePaiement;
     }
 }

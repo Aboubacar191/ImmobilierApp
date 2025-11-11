@@ -6,16 +6,13 @@ import lombok.*;
 
 import javax.validation.constraints.Pattern;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 @Entity
 @Getter
 @Setter
 @AllArgsConstructor
-public abstract class User {
+public class User {
 
 
     @Id
@@ -206,4 +203,11 @@ public abstract class User {
     public void setRoles(Set<Role> roles) {
         this.roles = roles;
     }
+
+
+    public List<Maintenance> getMaintenancesAssignees() {
+        return maintenancesAssignees;
+    }
+
+
 }
