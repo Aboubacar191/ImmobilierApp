@@ -1,7 +1,6 @@
 package oi.projet.springboot.ImmobilierApp.Services;
 
 import oi.projet.springboot.ImmobilierApp.DTO.PaiementDetailsDTO;
-import oi.projet.springboot.ImmobilierApp.models.Locataire;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;

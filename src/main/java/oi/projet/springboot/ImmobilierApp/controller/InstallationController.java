@@ -5,7 +5,6 @@ import oi.projet.springboot.ImmobilierApp.Mapper.InstallationMapper;
 import oi.projet.springboot.ImmobilierApp.Services.EquipementService;
 import oi.projet.springboot.ImmobilierApp.Services.InstallationService;
 import oi.projet.springboot.ImmobilierApp.Services.ResidenceService;
-import oi.projet.springboot.ImmobilierApp.models.Installation;
 import oi.projet.springboot.ImmobilierApp.models.Residence;
 import oi.projet.springboot.ImmobilierApp.models.Equipement;
 import org.springframework.beans.factory.annotation.Autowired;

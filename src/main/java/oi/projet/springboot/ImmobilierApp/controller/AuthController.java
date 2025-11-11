@@ -22,8 +22,6 @@ import java.util.*;
 public class AuthController {
 
     private final JwtUtils jwtUtils;
-    private final AdministrateurRepository administrateurRepository;
-    private final LocataireRepository locataireRepository;
     private final AuthenticationManager authenticationManager;
     private final PasswordEncoder passwordEncoder;
 

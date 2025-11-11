@@ -5,9 +5,6 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
-import oi.projet.springboot.ImmobilierApp.models.Installation;
-import oi.projet.springboot.ImmobilierApp.repository.InstallationRepository;
-
 @Service
 public class InstallationService {
 

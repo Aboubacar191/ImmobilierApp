@@ -3,7 +3,6 @@ package oi.projet.springboot.ImmobilierApp.Mapper;
 
 import oi.projet.springboot.ImmobilierApp.DTO.LocataireDTO;
 import oi.projet.springboot.ImmobilierApp.DTO.PaiementDTO;
-import oi.projet.springboot.ImmobilierApp.models.Locataire;
 import oi.projet.springboot.ImmobilierApp.models.Paiement;
 import oi.projet.springboot.ImmobilierApp.models.Residence;
 import org.springframework.beans.factory.annotation.Autowired;

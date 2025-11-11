@@ -4,7 +4,6 @@ package oi.projet.springboot.ImmobilierApp.DTO;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import oi.projet.springboot.ImmobilierApp.models.Installation;
 
 import java.util.List;
 

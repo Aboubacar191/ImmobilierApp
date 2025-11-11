@@ -2,7 +2,6 @@ package oi.projet.springboot.ImmobilierApp.Mapper;
 
 import oi.projet.springboot.ImmobilierApp.DTO.PaiementDTO;
 import oi.projet.springboot.ImmobilierApp.models.Paiement;
-import oi.projet.springboot.ImmobilierApp.models.Locataire;
 import org.springframework.stereotype.Component;
 
 @Component

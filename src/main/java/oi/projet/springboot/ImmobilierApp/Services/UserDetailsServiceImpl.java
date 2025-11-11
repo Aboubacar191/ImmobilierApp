@@ -2,11 +2,7 @@ package oi.projet.springboot.ImmobilierApp.Services;
 
 import oi.projet.springboot.ImmobilierApp.models.Administrateur;
 import oi.projet.springboot.ImmobilierApp.models.User;
-import oi.projet.springboot.ImmobilierApp.repository.AdministrateurRepository;
-import oi.projet.springboot.ImmobilierApp.repository.LocataireRepository;
-import oi.projet.springboot.ImmobilierApp.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;

@@ -2,8 +2,6 @@ package oi.projet.springboot.ImmobilierApp.Mapper;
 
 import oi.projet.springboot.ImmobilierApp.DTO.InstallationDTO;
 import oi.projet.springboot.ImmobilierApp.models.Equipement;
-import oi.projet.springboot.ImmobilierApp.models.Installation;
-import oi.projet.springboot.ImmobilierApp.models.InstallationKey;
 import oi.projet.springboot.ImmobilierApp.models.Residence;
 import org.springframework.stereotype.Component;
 

@@ -11,5 +11,5 @@ import java.util.Optional;
 @Repository
 public interface ResidenceRepository  extends JpaRepository<Residence, Long>{
 
-    Optional<Residence> findByNomResidence(String nomResidence);
+
 }

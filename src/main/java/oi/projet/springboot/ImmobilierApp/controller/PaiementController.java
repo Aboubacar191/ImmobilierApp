@@ -4,9 +4,7 @@ import oi.projet.springboot.ImmobilierApp.DTO.PaiementDetailsDTO;
 import oi.projet.springboot.ImmobilierApp.Mapper.PaiementMapper;
 import oi.projet.springboot.ImmobilierApp.Services.PaiementService;
 import oi.projet.springboot.ImmobilierApp.DTO.PaiementDTO;
-import oi.projet.springboot.ImmobilierApp.models.Locataire;
 import oi.projet.springboot.ImmobilierApp.models.Paiement;
-import oi.projet.springboot.ImmobilierApp.repository.LocataireRepository;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;

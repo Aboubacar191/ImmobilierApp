@@ -1,5 +1,7 @@
 package oi.projet.springboot.ImmobilierApp.models;
 import java.io.Serializable;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Date;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
@@ -26,36 +28,74 @@ public class Paiement implements Serializable {
     }
 
     public enum Statut {
-        impayé,
-        payé
+        VALIDE,
+        EN_ATTENTE,
+        RENBOURSE
 
     }
+    public enum TypePaiement {
+        LOYER,
+        CAUTION,
+        AVANCE,
+        ELECTRICITE,
+        EAU,
+        INTERNET,
+        PENALITE,
+        AUTRE
+    }
+
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long idPaiement;
 
     @Temporal(TemporalType.DATE)
-    private Date date;
+    private Date datePaiement;
 
-    private float montant;
+    private BigDecimal montant;
 
+    @Column(nullable = false)
     @Enumerated(EnumType.STRING)
-    private method methodeDepaiement;
+    private method modepaiement;
 
     @Enumerated(EnumType.STRING)
     private Statut statut;
 
+    private String MoisConcerne;
+
+    private LocalDateTime DateEnregistrement;
+
+    private String referenceTranscation;
+
     @ManyToOne
-    private Locataire locataire;
+    @JoinColumn(name = "locataire_profile_id", nullable = false)
+    private LocataireProfile locataireProfile; // Le locataire qui paie
+
+    @ManyToOne
+    @JoinColumn(name = "residence_id", nullable = false)
+    private Residence residence;
+
+    @ManyToOne
+    @JoinColumn(name = "gestionnaire_id") // Peut être null si paiement mobile
+    private User gestionnaire; // Le gestionnaire qui enregistre (si liquide)
+
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    private TypePaiement typePaiement; // LOYER, CAUTION, EAU, etc.
+
+
+
 
     public Paiement() {
 
     }
 
-    public Paiement(Date date, float montant, method methodeDepaiement, Statut statut) {
-        this.date = date;
+    public Paiement(Date datePaiement, BigDecimal montant, method modepaiement, Statut statut, String moisConcerne, String referenceTranscation) {
+        this.datePaiement = datePaiement;
         this.montant = montant;
-        this.methodeDepaiement = methodeDepaiement;
+        this.modepaiement = modepaiement;
         this.statut = statut;
+        MoisConcerne = moisConcerne;
+        DateEnregistrement = LocalDateTime.now();
+        this.referenceTranscation = referenceTranscation;
     }
 }
