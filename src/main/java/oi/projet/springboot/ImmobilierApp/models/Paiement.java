@@ -63,7 +63,7 @@ public class Paiement implements Serializable {
     @Enumerated(EnumType.STRING)
     private Statut statut;
 
-    private String MoisConcerne;
+    private String moisConcerne;
 
     private LocalDateTime DateEnregistrement;
 
@@ -98,7 +98,7 @@ public class Paiement implements Serializable {
         this.montant = montant;
         this.modepaiement = modepaiement;
         this.statut = statut;
-        MoisConcerne = moisConcerne;
+         this.moisConcerne= moisConcerne;
         DateEnregistrement = LocalDateTime.now();
         this.referenceTranscation = referenceTranscation;
     }
@@ -124,7 +124,7 @@ public class Paiement implements Serializable {
     }
 
     public String getMoisConcerne() {
-        return MoisConcerne;
+        return moisConcerne;
     }
 
     public LocalDateTime getDateEnregistrement() {
@@ -150,4 +150,6 @@ public class Paiement implements Serializable {
     public TypePaiement getTypePaiement() {
         return typePaiement;
     }
+
+
 }

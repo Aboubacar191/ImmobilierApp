@@ -13,7 +13,7 @@ public class PaiementMapper {
 
         Paiement paiement = new Paiement();
         paiement.setDatePaiement(dto.getDatePaiement());
-        paiement.setMontant(paiement.setMontant(dto.getMontant());
+        paiement.setMontant(dto.getMontant());
         paiement.setModepaiement(dto.getModepaiement());
         paiement.setMoisConcerne(dto.getMoisConcerne());
         paiement.setReferenceTranscation(dto.getReferenceTransaction());

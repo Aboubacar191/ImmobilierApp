@@ -4,6 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 
 import oi.projet.springboot.ImmobilierApp.models.Residence;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -15,5 +16,7 @@ public interface ResidenceRepository  extends JpaRepository<Residence, Long>{
 
     List<Residence> findByVille(String ville);
 
-    List<Residence> findByNbActuelLocataireLessThanNbMaxLocataire();
+    @Query("SELECT r FROM Residence r WHERE r.nbActuelLocataire = r.nbMaxLocataire")
+    List<Residence> findResidencesWithAvailableSlots();
+
 }

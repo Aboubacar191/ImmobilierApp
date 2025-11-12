@@ -1,133 +1,155 @@
 package oi.projet.springboot.ImmobilierApp.controller;
 
-
+import oi.projet.springboot.ImmobilierApp.dto.input.LoginRequestDTO;
+import oi.projet.springboot.ImmobilierApp.dto.input.UserInputDTO;
+import oi.projet.springboot.ImmobilierApp.dto.input.ChangePasswordDTO;
+import oi.projet.springboot.ImmobilierApp.dto.output.LoginResponseDTO;
+import oi.projet.springboot.ImmobilierApp.dto.output.UserOutputDTO;
+import oi.projet.springboot.ImmobilierApp.models.User;
+import oi.projet.springboot.ImmobilierApp.models.Role;
+import oi.projet.springboot.ImmobilierApp.Services.UserService;
+import oi.projet.springboot.ImmobilierApp.Services.UserDetailsServiceImpl;
 import oi.projet.springboot.ImmobilierApp.configuration.JwtUtils;
-import oi.projet.springboot.ImmobilierApp.models.*;
-import oi.projet.springboot.ImmobilierApp.repository.*;
-import jakarta.validation.Valid;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.*;
-import org.springframework.security.authentication.*;
+import oi.projet.springboot.ImmobilierApp.mapper.UserMapper;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.*;
-@CrossOrigin(origins = "*")
+import javax.validation.Valid;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 @RestController
 @RequestMapping("/api/auth")
-@Slf4j
+@RequiredArgsConstructor
+@CrossOrigin(origins = "*", maxAge = 3600)
 public class AuthController {
 
-    private final JwtUtils jwtUtils;
     private final AuthenticationManager authenticationManager;
+    private final UserService userService;
+    private final UserDetailsServiceImpl userDetailsService;
+    private final JwtUtils jwtUtils;
     private final PasswordEncoder passwordEncoder;
+    private final UserMapper userMapper;
 
-    @Autowired
-    public AuthController(JwtUtils jwtUtils,
-                          AdministrateurRepository administrateurRepository,
-                          LocataireRepository locataireRepository,
-                          AuthenticationManager authenticationManager,
-                          PasswordEncoder passwordEncoder) {
-        this.jwtUtils = jwtUtils;
-        this.administrateurRepository = administrateurRepository;
-        this.locataireRepository = locataireRepository;
-        this.authenticationManager = authenticationManager;
-        this.passwordEncoder = passwordEncoder;
+    @PostMapping("/login")
+    public ResponseEntity<?> login(@Valid @RequestBody LoginRequestDTO loginRequest) {
+        try {
+            Authentication authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(
+                            loginRequest.getEmail(),
+                            loginRequest.getPassword()
+                    )
+            );
+
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+
+            User user = userDetailsService.loadUserEntityByEmail(loginRequest.getEmail());
+
+            // Récupérer les rôles
+            Set<String> roles = user.getRoles().stream()
+                    .map(role -> role.getName().name())
+                    .collect(Collectors.toSet());
+
+            String token = jwtUtils.generateToken(
+                    user.getEmail(),
+                    user.getId(),
+                    roles.iterator().next() // Premier rôle (ou adapter selon votre logique)
+            );
+
+            LoginResponseDTO response = new LoginResponseDTO(
+                    token,
+                    user.getId(),
+                    user.getEmail(),
+                    user.getNom(),
+                    user.getPrenom(),
+                    roles
+            );
+
+            return ResponseEntity.ok(response);
+
+        } catch (BadCredentialsException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body("Email ou mot de passe incorrect");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Erreur lors de la connexion: " + e.getMessage());
+        }
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@Valid @RequestBody Locataire newUser) {
-        // Vérification unicité du username
-        if (administrateurRepository.findByUsername(newUser.getUsername()) != null ||
-                locataireRepository.findByUsername(newUser.getUsername()) != null) {
-            return ResponseEntity.badRequest().body("Nom d'utilisateur déjà existant");
-        }
+    public ResponseEntity<?> register(@Valid @RequestBody UserInputDTO userInputDTO) {
+        try {
+            // Vérifier si l'email existe déjà
+            if (userService.getUserByEmail(userInputDTO.getEmail()).isPresent()) {
+                return ResponseEntity.badRequest().body("Cet email est déjà utilisé");
+            }
 
-        // Encodage du mot de passe
-        newUser.setPassword(passwordEncoder.encode(newUser.getPassword()));
+            // Créer l'utilisateur
+            User user = userMapper.toEntity(userInputDTO);
+            User createdUser = userService.createUser(user);
 
-        // Création et sauvegarde selon le rôle
-        if (newUser.getRole() == User.Role.Locataire) {
-            Locataire locataire = new Locataire();
-            locataire.setUsername(newUser.getUsername());
-            locataire.setPassword(newUser.getPassword());
-            locataire.setNom(newUser.getNom());
-            locataire.setPrenom(newUser.getPrenom());
-            locataire.setAdresse(newUser.getAdresse());
-            locataire.setImageURL(newUser.getImageURL());
-            locataire.setTelephone1(newUser.getTelephone1());
-            locataire.setTelephone2(newUser.getTelephone2());
-            locataire.setEmail(newUser.getEmail());
-            locataire.setRole(User.Role.Locataire);
-            locataire.setNumeroDuLit(newUser.getNumeroDuLit());
-            locataire.setContrat(newUser.getContrat());
+            UserOutputDTO outputDTO = userMapper.toDTO(createdUser);
+            return ResponseEntity.status(HttpStatus.CREATED).body(outputDTO);
 
-            // Champs spécifiques comme contrat ou numéro de lit peuvent être ajoutés si disponibles
-
-            return ResponseEntity.ok(locataireRepository.save(locataire));
-        } else {
-            Administrateur admin = new Administrateur();
-            admin.setUsername(newUser.getUsername());
-            admin.setPassword(newUser.getPassword());
-            admin.setNom(newUser.getNom());
-            admin.setPrenom(newUser.getPrenom());
-            admin.setAdresse(newUser.getAdresse());
-            admin.setImageURL(newUser.getImageURL());
-            admin.setTelephone1(newUser.getTelephone1());
-            admin.setTelephone2(newUser.getTelephone2());
-            admin.setEmail(newUser.getEmail());
-            admin.setRole(newUser.getRole());
-
-            return ResponseEntity.ok(administrateurRepository.save(admin));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Erreur lors de l'inscription: " + e.getMessage());
         }
     }
 
-    @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody Locataire compteUser) {
-        String username = compteUser.getUsername();
-        User existingUser = null;
-        String typeUser = null;
-
-        // Recherche du compte utilisateur
-        Administrateur admin = administrateurRepository.findByUsername(username);
-        if (admin != null) {
-            existingUser = admin;
-            typeUser = admin.getRole().name();
-        } else {
-            Locataire locataire = locataireRepository.findByUsername(username);
-            if (locataire != null) {
-                existingUser = locataire;
-                typeUser = "Locataire";
-            }
-        }
-
-        if (existingUser == null) {
-            log.warn("Tentative de connexion avec un nom d'utilisateur inconnu : {}", username);
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Nom d'utilisateur incorrect");
-        }
-
+    @PostMapping("/change-password")
+    public ResponseEntity<?> changePassword(@Valid @RequestBody ChangePasswordDTO changePasswordDTO) {
         try {
-            Authentication authentication = authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(username, compteUser.getPassword())
-            );
-            SecurityContextHolder.getContext().setAuthentication(authentication);
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            String email = authentication.getName();
 
-            String token = jwtUtils.generateToken(existingUser.getUsername(), existingUser.getId(), typeUser);
+            User user = userDetailsService.loadUserEntityByEmail(email);
 
+            // Vérifier l'ancien mot de passe
+            if (!passwordEncoder.matches(changePasswordDTO.getOldPassword(), user.getPassword())) {
+                return ResponseEntity.badRequest().body("Ancien mot de passe incorrect");
+            }
 
-            Map<String, Object> response = new HashMap<>();
-            response.put("token", token);
+            // Mettre à jour le mot de passe
+            user.setPassword(passwordEncoder.encode(changePasswordDTO.getNewPassword()));
+            userService.updateUser(user.getId(), user);
 
-            return ResponseEntity.ok(response);
-        } catch (BadCredentialsException e) {
-            log.warn("Mot de passe incorrect pour l'utilisateur : {}", username);
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Mot de passe incorrect");
+            return ResponseEntity.ok("Mot de passe changé avec succès");
+
         } catch (Exception e) {
-            log.error("Erreur d'authentification : {}", e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Erreur interne du serveur");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Erreur lors du changement de mot de passe: " + e.getMessage());
         }
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<?> getCurrentUser() {
+        try {
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            String email = authentication.getName();
+
+            User user = userDetailsService.loadUserEntityByEmail(email);
+            UserOutputDTO outputDTO = userMapper.toDTO(user);
+
+            return ResponseEntity.ok(outputDTO);
+
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body("Utilisateur non trouvé");
+        }
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<?> logout() {
+        SecurityContextHolder.clearContext();
+        return ResponseEntity.ok("Déconnexion réussie");
     }
 }

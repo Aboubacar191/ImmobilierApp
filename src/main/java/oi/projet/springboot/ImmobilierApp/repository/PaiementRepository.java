@@ -8,15 +8,10 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface PaiementRepository extends JpaRepository<Paiement, Long>{
-
+public interface PaiementRepository extends JpaRepository<Paiement, Long> {
     List<Paiement> findByLocataireProfileId(Long locataireId);
-
     List<Paiement> findByResidenceIdResidence(Long residenceId);
-
-    List<Paiement> findByMoisConcerne(String mois);
-
+    List<Paiement> findByModepaiement(Paiement.method modepaiement);
     List<Paiement> findByStatut(Paiement.Statut statut);
-
-    List<Paiement> findByModepaiement(Paiement.method modePaiement);
+    List<Paiement> findByMoisConcerne(String moisConcerne);
 }

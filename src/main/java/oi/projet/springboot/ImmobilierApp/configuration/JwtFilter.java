@@ -15,19 +15,20 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-import oi.projet.springboot.ImmobilierApp.configuration.JwtUtils;
+import lombok.extern.slf4j.Slf4j;
 
 @Component
 @RequiredArgsConstructor
-public class JwtFilter extends OncePerRequestFilter{
+@Slf4j
+public class JwtFilter extends OncePerRequestFilter {
 
     private final UserDetailsServiceImpl userDetailsServiceImpl;
     private final JwtUtils jwtUtils;
 
-
-
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+    protected void doFilterInternal(HttpServletRequest request,
+                                    HttpServletResponse response,
+                                    FilterChain filterChain)
             throws ServletException, IOException {
 
         final String authHeader = request.getHeader("Authorization");
@@ -35,32 +36,47 @@ public class JwtFilter extends OncePerRequestFilter{
         String username = null;
         String jwt = null;
 
-        if (authHeader != null &&  authHeader.startsWith("Bearer ")) {
-
+        // Extraire le token du header
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
             jwt = authHeader.substring(7);
-            username = jwtUtils.extractUsername(jwt);
-
+            try {
+                username = jwtUtils.extractUsername(jwt);
+            } catch (Exception e) {
+                log.error("Erreur lors de l'extraction du username du token JWT: {}", e.getMessage());
+            }
         }
 
+        // Valider et authentifier
         if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+            try {
+                UserDetails userDetails = userDetailsServiceImpl.loadUserByUsername(username);
 
-            UserDetails userDetails = userDetailsServiceImpl.loadUserByUsername(username);
+                if (jwtUtils.validateToken(jwt, userDetails)) {
+                    UsernamePasswordAuthenticationToken authToken =
+                            new UsernamePasswordAuthenticationToken(
+                                    userDetails,
+                                    null,
+                                    userDetails.getAuthorities()
+                            );
+                    authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                    SecurityContextHolder.getContext().setAuthentication(authToken);
 
-            if (jwtUtils.validateToken(jwt, userDetails)) {
-
-                UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken = new UsernamePasswordAuthenticationToken(userDetails,null, userDetails.getAuthorities());
-                usernamePasswordAuthenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                SecurityContextHolder.getContext().setAuthentication(usernamePasswordAuthenticationToken);
+                    log.debug("Utilisateur authentifié: {}", username);
+                }
+            } catch (Exception e) {
+                log.error("Erreur lors de l'authentification: {}", e.getMessage());
             }
         }
 
         filterChain.doFilter(request, response);
-
     }
 
-
-
-
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) throws ServletException {
+        String path = request.getRequestURI();
+        // Ne pas filtrer les endpoints publics
+        return path.startsWith("/api/auth/") ||
+                path.startsWith("/swagger-ui") ||
+                path.startsWith("/v3/api-docs");
+    }
 }
-
-

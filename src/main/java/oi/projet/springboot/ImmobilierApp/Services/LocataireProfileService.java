@@ -69,8 +69,6 @@ public class LocataireProfileService {
         profile.setCreatdAt(LocalDateTime.now());
         profile.setStatutOccupation(LocataireProfile.StatutOccupation.ACTIF);
 
-        // Lier au user
-        user.setLocataireProfile(profile);
 
         // Incrémenter le nombre de locataires
         residenceService.incrementerNombreLocataires(residenceId);

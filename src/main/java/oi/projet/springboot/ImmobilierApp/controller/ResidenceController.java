@@ -1,62 +1,148 @@
 package oi.projet.springboot.ImmobilierApp.controller;
 
+import oi.projet.springboot.ImmobilierApp.dto.input.ResidenceInputDTO;
+import oi.projet.springboot.ImmobilierApp.dto.input.ResidenceUpdateDTO;
+import oi.projet.springboot.ImmobilierApp.dto.input.ResidenceImageInputDTO;
+import oi.projet.springboot.ImmobilierApp.dto.output.ResidenceOutputDTO;
+import oi.projet.springboot.ImmobilierApp.dto.output.ResidenceImageOutputDTO;
+import oi.projet.springboot.ImmobilierApp.models.Residence;
+import oi.projet.springboot.ImmobilierApp.models.ResidenceImage;
 import oi.projet.springboot.ImmobilierApp.Services.ResidenceService;
 import oi.projet.springboot.ImmobilierApp.mapper.ResidenceMapper;
-import oi.projet.springboot.ImmobilierApp.models.Residence;
-import org.springframework.beans.factory.annotation.Autowired;
+import oi.projet.springboot.ImmobilierApp.mapper.ResidenceImageMapper;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.Valid;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/residences")
-@CrossOrigin(origins = "*")
+@RequiredArgsConstructor
+@CrossOrigin(origins = "*", maxAge = 3600)
 public class ResidenceController {
 
-    @Autowired
-    private ResidenceService residenceService;
-
-    @Autowired
-    private ResidenceMapper residenceMapper;
+    private final ResidenceService residenceService;
+    private final ResidenceMapper residenceMapper;
+    private final ResidenceImageMapper residenceImageMapper;
 
     @GetMapping
-    public ResponseEntity<List<ResidenceDTO>> getAllResidences() {
-        List<ResidenceDTO> dtos = residenceService.getAllResidences()
-                .stream()
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE')")
+    public ResponseEntity<List<ResidenceOutputDTO>> getAllResidences() {
+        List<ResidenceOutputDTO> residences = residenceService.getAllResidences().stream()
                 .map(residenceMapper::toDTO)
                 .collect(Collectors.toList());
-        return ResponseEntity.ok(dtos);
+        return ResponseEntity.ok(residences);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ResidenceDTO> getResidenceById(@PathVariable Long id) {
-        Optional<Residence> residenceOpt = residenceService.getResidenceById(id);
-        return residenceOpt
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE', 'LOCATAIRE')")
+    public ResponseEntity<?> getResidenceById(@PathVariable Long id) {
+        return residenceService.getResidenceById(id)
                 .map(residence -> ResponseEntity.ok(residenceMapper.toDTO(residence)))
-                .orElseGet(() -> ResponseEntity.notFound().build());
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/ville/{ville}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE')")
+    public ResponseEntity<List<ResidenceOutputDTO>> getResidencesByVille(@PathVariable String ville) {
+        List<ResidenceOutputDTO> residences = residenceService.getResidencesByVille(ville).stream()
+                .map(residenceMapper::toDTO)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(residences);
+    }
+
+    @GetMapping("/disponibles")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE')")
+    public ResponseEntity<List<ResidenceOutputDTO>> getResidencesDisponibles() {
+        List<ResidenceOutputDTO> residences = residenceService.getResidencesNonCompletes().stream()
+                .map(residenceMapper::toDTO)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(residences);
+    }
+
+    @GetMapping("/{id}/taux-occupation")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE')")
+    public ResponseEntity<Double> getTauxOccupation(@PathVariable Long id) {
+        try {
+            double taux = residenceService.getTauxOccupation(id);
+            return ResponseEntity.ok(taux);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().build();
+        }
     }
 
     @PostMapping
-    public ResponseEntity<ResidenceDTO> createResidence(@RequestBody ResidenceDTO dto) {
-        Residence residence = residenceMapper.toEntity(dto); //
-        Residence saved = residenceService.saveResidence(residence);
-        return ResponseEntity.ok(residenceMapper.toDTO(saved));
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
+    public ResponseEntity<?> createResidence(@Valid @RequestBody ResidenceInputDTO residenceInputDTO) {
+        try {
+            Residence residence = residenceMapper.toEntity(residenceInputDTO);
+            Residence createdResidence = residenceService.createResidence(residence);
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(residenceMapper.toDTO(createdResidence));
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ResidenceDTO> updateResidence(@PathVariable Long id, @RequestBody ResidenceDTO dto) {
-        dto.setIdResidence(id); // ✅ On garde l'ID correct
-        Residence residence = residenceMapper.toEntity(dto); // ✅ Mapping DTO → Entity
-        Residence saved = residenceService.saveResidence(residence);
-        return ResponseEntity.ok(residenceMapper.toDTO(saved));
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE')")
+    public ResponseEntity<?> updateResidence(@PathVariable Long id,
+                                             @Valid @RequestBody ResidenceUpdateDTO residenceUpdateDTO) {
+        try {
+            Residence residence = residenceService.getResidenceById(id)
+                    .orElseThrow(() -> new RuntimeException("Résidence non trouvée"));
+
+            residenceMapper.updateEntityFromDTO(residenceUpdateDTO, residence);
+            Residence updatedResidence = residenceService.updateResidence(id, residence);
+
+            return ResponseEntity.ok(residenceMapper.toDTO(updatedResidence));
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @PostMapping("/{id}/images")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE')")
+    public ResponseEntity<?> addImage(@PathVariable Long id,
+                                      @Valid @RequestBody ResidenceImageInputDTO imageInputDTO) {
+        try {
+            ResidenceImage image = residenceService.addImageToResidence(
+                    id,
+                    imageInputDTO.getImageUrl(),
+                    imageInputDTO.getTypeImage(),
+                    imageInputDTO.getDescription()
+            );
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(residenceImageMapper.toDTO(image));
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @DeleteMapping("/images/{imageId}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE')")
+    public ResponseEntity<?> deleteImage(@PathVariable Long imageId) {
+        try {
+            residenceService.deleteImageFromResidence(imageId);
+            return ResponseEntity.ok("Image supprimée avec succès");
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteResidence(@PathVariable Long id) {
-        residenceService.deleteResidence(id);
-        return ResponseEntity.noContent().build();
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    public ResponseEntity<?> deleteResidence(@PathVariable Long id) {
+        try {
+            residenceService.deleteResidence(id);
+            return ResponseEntity.ok("Résidence supprimée avec succès");
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 }

@@ -15,7 +15,7 @@ public class Rapport implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
-    private String TypeRapport;
+    private String typeRapport;
     private String titre;
     private String contenu;
     private String periodeDebut;
@@ -36,7 +36,7 @@ public class Rapport implements Serializable {
     }
 
     public Rapport(String typeRapport, String titre, String contenu, String periodeDebut, String periodeFin, String formatFichier, String cheminFichier) {
-        TypeRapport = typeRapport;
+        this.typeRapport = typeRapport;
         this.titre = titre;
         this.contenu = contenu;
         this.periodeDebut = periodeDebut;
@@ -55,11 +55,11 @@ public class Rapport implements Serializable {
     }
 
     public String getTypeRapport() {
-        return TypeRapport;
+        return typeRapport;
     }
 
     public void setTypeRapport(String typeRapport) {
-        TypeRapport = typeRapport;
+        typeRapport = typeRapport;
     }
 
     public String getTitre() {

@@ -21,6 +21,7 @@ import java.util.Set;
 public class UserService {
     @Autowired
     private final UserRepository userRepository;
+    @Autowired
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
 

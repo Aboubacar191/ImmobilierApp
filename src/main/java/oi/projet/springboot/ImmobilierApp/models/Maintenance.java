@@ -52,11 +52,11 @@ public class Maintenance implements Serializable {
 
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
-    private Priorite Priorite;
+    private Priorite priorite;
 
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
-    private Statut Statut;
+    private Statut statut;
 
     private BigDecimal coutReel;
 
@@ -82,11 +82,11 @@ public class Maintenance implements Serializable {
 
     public Maintenance(String titre, String description, String categorie, Maintenance.Priorite priorite, Maintenance.Statut statut, BigDecimal coutReel) {
         this.titre = titre;
-        Description = description;
+        this.Description = description;
         this.dateSignalement = LocalDateTime.now();
         this.categorie = categorie;
-        Priorite = priorite;
-        Statut = statut;
+        this.priorite = priorite;
+        this.statut = statut;
         this.coutReel = coutReel;
     }
 
@@ -115,11 +115,11 @@ public class Maintenance implements Serializable {
     }
 
     public Maintenance.Priorite getPriorite() {
-        return Priorite;
+        return priorite;
     }
 
     public Maintenance.Statut getStatut() {
-        return Statut;
+        return statut;
     }
 
     public BigDecimal getCoutReel() {

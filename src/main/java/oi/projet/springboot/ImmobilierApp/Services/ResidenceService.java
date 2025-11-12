@@ -36,7 +36,7 @@ public class ResidenceService {
     }
 
     public List<Residence> getResidencesNonCompletes() {
-        return residenceRepository.findByNbActuelLocataireLessThanNbMaxLocataire();
+        return residenceRepository.findResidencesWithAvailableSlots();
     }
 
     public Residence createResidence(Residence residence) {

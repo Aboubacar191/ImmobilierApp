@@ -4,7 +4,9 @@ import java.security.Key;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import javax.crypto.spec.SecretKeySpec;
 
@@ -25,16 +27,30 @@ public class JwtUtils {
     @Value("${app.expiration-time}")
     private long expirationTime;
 
-    public String generateToken(String username, Long id, String role) {
+    /**
+     * Génère un token JWT avec l'email, l'ID et les rôles de l'utilisateur
+     */
+    public String generateToken(String email, Long id, Set<String> roles) {
         Map<String, Object> claims = new HashMap<>();
-        claims.put("id", id); // Ajoute l'ID
-        claims.put("role", role); // Ajoute le rôle
-        return createToken(claims, username); // le username devient le "sub"
+        claims.put("id", id);
+        claims.put("roles", roles); // Stocke tous les rôles
+        return createToken(claims, email);
     }
 
+    /**
+     * Génère un token JWT (version simple avec un seul rôle pour compatibilité)
+     */
+    public String generateToken(String email, Long id, String role) {
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("id", id);
+        claims.put("role", role);
+        return createToken(claims, email);
+    }
 
-
-    private String createToken(Map<String, Object> claims, String subject){
+    /**
+     * Crée le token JWT
+     */
+    private String createToken(Map<String, Object> claims, String subject) {
         return Jwts.builder()
                 .setClaims(claims)
                 .setSubject(subject)
@@ -44,46 +60,94 @@ public class JwtUtils {
                 .compact();
     }
 
-    private Key getSignKey(){
+    /**
+     * Récupère la clé de signature
+     */
+    private Key getSignKey() {
         byte[] keyBytes = secretKey.getBytes();
         return new SecretKeySpec(keyBytes, SignatureAlgorithm.HS256.getJcaName());
     }
 
-    public Boolean validateToken(String token, UserDetails userDetails){
-        String username = extractUsername(token);
-        return (username.equals(userDetails.getUsername()) && !isTokenExpired(token));
+    /**
+     * Valide le token
+     */
+    public Boolean validateToken(String token, UserDetails userDetails) {
+        try {
+            String username = extractUsername(token);
+            return (username.equals(userDetails.getUsername()) && !isTokenExpired(token));
+        } catch (Exception e) {
+            return false;
+        }
     }
 
-    private boolean isTokenExpired(String token){
-        return extractExpirationDate(token).before(new Date());
+    /**
+     * Vérifie si le token a expiré
+     */
+    private boolean isTokenExpired(String token) {
+        try {
+            return extractExpirationDate(token).before(new Date());
+        } catch (Exception e) {
+            return true;
+        }
     }
 
-    public String extractUsername(String token){
+    /**
+     * Extrait le username (email) du token
+     */
+    public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
     }
 
-    public Long extractId(String token){
+    /**
+     * Extrait l'ID utilisateur du token
+     */
+    public Long extractId(String token) {
         return extractAllClaims(token).get("id", Long.class);
     }
 
-
-    public String extractRole(String token){
+    /**
+     * Extrait un seul rôle du token (pour compatibilité)
+     */
+    public String extractRole(String token) {
         return extractAllClaims(token).get("role", String.class);
     }
 
+    /**
+     * Extrait tous les rôles du token
+     */
+    @SuppressWarnings("unchecked")
+    public Set<String> extractRoles(String token) {
+        Object rolesObj = extractAllClaims(token).get("roles");
+        if (rolesObj instanceof Set) {
+            return ((Set<?>) rolesObj).stream()
+                    .map(Object::toString)
+                    .collect(Collectors.toSet());
+        }
+        return Set.of();
+    }
 
-    private Date extractExpirationDate(String token){
+    /**
+     * Extrait la date d'expiration
+     */
+    private Date extractExpirationDate(String token) {
         return extractClaim(token, Claims::getExpiration);
     }
 
-    private <T> T extractClaim(String token, Function<Claims, T> claimsResolver){
+    /**
+     * Extrait un claim spécifique
+     */
+    private <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
         final Claims claims = extractAllClaims(token);
         return claimsResolver.apply(claims);
     }
 
+    /**
+     * Extrait tous les claims
+     */
     private Claims extractAllClaims(String token) {
-        return Jwts.parser()
+        return Jwts.parserBuilder()
                 .setSigningKey(getSignKey())
+                .build()
                 .parseClaimsJws(token)
                 .getBody();
     }

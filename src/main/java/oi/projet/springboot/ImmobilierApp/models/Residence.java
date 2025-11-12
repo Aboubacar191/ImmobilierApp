@@ -79,7 +79,7 @@ public class Residence implements Serializable {
     @OneToMany(mappedBy = "residence",cascade = CascadeType.ALL,fetch = FetchType.LAZY)
     private List<Paiement> paiementList = new ArrayList<>();
 
-    @OneToMany(mappedBy = "residence_id",cascade = CascadeType.ALL,fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "residence",cascade = CascadeType.ALL,fetch = FetchType.LAZY)
     private List<Equipement> equipementList = new ArrayList<>();
 
     @OneToMany(mappedBy = "residence",
