@@ -31,7 +31,7 @@ public class ResidenceController {
     private final ResidenceImageMapper residenceImageMapper;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE') AND hasAuthority('READ-RESIDENCE')")
     public ResponseEntity<List<ResidenceOutputDTO>> getAllResidences() {
         List<ResidenceOutputDTO> residences = residenceService.getAllResidences().stream()
                 .map(residenceMapper::toDTO)
@@ -40,7 +40,7 @@ public class ResidenceController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE', 'LOCATAIRE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE', 'LOCATAIRE') AND hasAuthority('READ-RESIDENCE')")
     public ResponseEntity<?> getResidenceById(@PathVariable Long id) {
         return residenceService.getResidenceById(id)
                 .map(residence -> ResponseEntity.ok(residenceMapper.toDTO(residence)))
@@ -48,7 +48,7 @@ public class ResidenceController {
     }
 
     @GetMapping("/ville/{ville}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE') AND hasAuthority('READ-RESIDENCE')")
     public ResponseEntity<List<ResidenceOutputDTO>> getResidencesByVille(@PathVariable String ville) {
         List<ResidenceOutputDTO> residences = residenceService.getResidencesByVille(ville).stream()
                 .map(residenceMapper::toDTO)
@@ -57,7 +57,7 @@ public class ResidenceController {
     }
 
     @GetMapping("/disponibles")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE') AND hasAuthority('READ-RESIDENCE')")
     public ResponseEntity<List<ResidenceOutputDTO>> getResidencesDisponibles() {
         List<ResidenceOutputDTO> residences = residenceService.getResidencesNonCompletes().stream()
                 .map(residenceMapper::toDTO)
@@ -66,7 +66,7 @@ public class ResidenceController {
     }
 
     @GetMapping("/{id}/taux-occupation")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE') AND hasAuthority('READ-RESIDENCE')")
     public ResponseEntity<Double> getTauxOccupation(@PathVariable Long id) {
         try {
             double taux = residenceService.getTauxOccupation(id);
@@ -77,7 +77,7 @@ public class ResidenceController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN') AND hasAuthority('CREATE-RESIDENCE')")
     public ResponseEntity<?> createResidence(@Valid @RequestBody ResidenceInputDTO residenceInputDTO) {
         try {
             Residence residence = residenceMapper.toEntity(residenceInputDTO);
@@ -90,7 +90,7 @@ public class ResidenceController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE') AND hasAuthority('UPDATE-RESIDENCE')")
     public ResponseEntity<?> updateResidence(@PathVariable Long id,
                                              @Valid @RequestBody ResidenceUpdateDTO residenceUpdateDTO) {
         try {
@@ -107,7 +107,7 @@ public class ResidenceController {
     }
 
     @PostMapping("/{id}/images")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE') AND hasAuthority('UPDATE-RESIDENCE')")
     public ResponseEntity<?> addImage(@PathVariable Long id,
                                       @Valid @RequestBody ResidenceImageInputDTO imageInputDTO) {
         try {
@@ -125,7 +125,7 @@ public class ResidenceController {
     }
 
     @DeleteMapping("/images/{imageId}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE') AND hasAuthority('UPDATE-RESIDENCE')")
     public ResponseEntity<?> deleteImage(@PathVariable Long imageId) {
         try {
             residenceService.deleteImageFromResidence(imageId);
@@ -136,7 +136,7 @@ public class ResidenceController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasRole('SUPER_ADMIN' AND hasAuthority('DELETE-RESIDENCE'))")
     public ResponseEntity<?> deleteResidence(@PathVariable Long id) {
         try {
             residenceService.deleteResidence(id);

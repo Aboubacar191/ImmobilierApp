@@ -27,7 +27,7 @@ public class UserController {
     private final UserMapper userMapper;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE') AND hasAuthority('READ-USER')")
     public ResponseEntity<List<UserOutputDTO>> getAllUsers() {
         List<UserOutputDTO> users = userService.getAllUsers().stream()
                 .map(userMapper::toDTO)
@@ -44,7 +44,7 @@ public class UserController {
     }
 
     @GetMapping("/email/{email}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE') AND hasAuthority('READ-USER')")
     public ResponseEntity<?> getUserByEmail(@PathVariable String email) {
         return userService.getUserByEmail(email)
                 .map(user -> ResponseEntity.ok(userMapper.toDTO(user)))
@@ -52,7 +52,7 @@ public class UserController {
     }
 
     @GetMapping("/role/{roleName}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE') AND hasAuthority('READ-USER')")
     public ResponseEntity<List<UserOutputDTO>> getUsersByRole(@PathVariable String roleName) {
         try {
             Role.roleName role = Role.roleName.valueOf(roleName);
@@ -66,7 +66,7 @@ public class UserController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN') AND hasAuthority('CREATE-USER')")
     public ResponseEntity<?> createUser(@Valid @RequestBody UserInputDTO userInputDTO) {
         try {
             User user = userMapper.toEntity(userInputDTO);
@@ -87,7 +87,7 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE') AND hasAuthority('UPDATE-USER')")
     public ResponseEntity<?> updateUser(@PathVariable Long id,
                                         @Valid @RequestBody UserUpdateDTO userUpdateDTO) {
         try {
@@ -104,7 +104,7 @@ public class UserController {
     }
 
     @PostMapping("/{userId}/roles/{roleId}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN') AND hasAuthority('UPDATE-USER')")
     public ResponseEntity<?> assignRole(@PathVariable Long userId, @PathVariable Long roleId) {
         try {
             userService.assignRoleToUser(userId, roleId);
@@ -115,7 +115,7 @@ public class UserController {
     }
 
     @DeleteMapping("/{userId}/roles/{roleId}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN') AND hasAuthority('UPDATE-USER')")
     public ResponseEntity<?> removeRole(@PathVariable Long userId, @PathVariable Long roleId) {
         try {
             userService.removeRoleFromUser(userId, roleId);
@@ -126,7 +126,7 @@ public class UserController {
     }
 
     @PatchMapping("/{id}/activate")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN') AND hasAuthority('UPDATE-USER')")
     public ResponseEntity<?> activateUser(@PathVariable Long id) {
         try {
             userService.activateUser(id);
@@ -137,7 +137,7 @@ public class UserController {
     }
 
     @PatchMapping("/{id}/deactivate")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN') AND hasAuthority('UPDATE-USER')")
     public ResponseEntity<?> deactivateUser(@PathVariable Long id) {
         try {
             userService.deactivateUser(id);
@@ -148,7 +148,7 @@ public class UserController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasRole('SUPER_ADMIN') AND hasAuthority('DELETE-USER')")
     public ResponseEntity<?> deleteUser(@PathVariable Long id) {
         try {
             userService.deleteUser(id);

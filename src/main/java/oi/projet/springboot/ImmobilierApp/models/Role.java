@@ -13,7 +13,7 @@ import java.util.Set;
 @Getter
 @Setter
 @AllArgsConstructor
-public class Role implements Serializable {
+public class  Role implements Serializable {
     public enum roleName {
         SUPER_ADMIN,
         ADMIN,

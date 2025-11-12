@@ -26,7 +26,7 @@ public class LocataireProfileController {
     private final LocataireProfileMapper locataireProfileMapper;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE') AND hasAuthority('READ-LOCATAIRE')")
     public ResponseEntity<List<LocataireProfileOutputDTO>> getAllLocataires() {
         List<LocataireProfileOutputDTO> locataires = locataireProfileService.getAllLocataires().stream()
                 .map(locataireProfileMapper::toDTO)
@@ -35,7 +35,7 @@ public class LocataireProfileController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE', 'LOCATAIRE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE', 'LOCATAIRE') AND hasAuthority('READ-LOCATAIRE')")
     public ResponseEntity<?> getLocataireById(@PathVariable Long id) {
         return locataireProfileService.getLocataireById(id)
                 .map(locataire -> ResponseEntity.ok(locataireProfileMapper.toDTO(locataire)))
@@ -43,7 +43,7 @@ public class LocataireProfileController {
     }
 
     @GetMapping("/user/{userId}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'LOCATAIRE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'LOCATAIRE') AND hasAuthority('READ-LOCATAIRE')")
     public ResponseEntity<?> getLocataireByUserId(@PathVariable Long userId) {
         return locataireProfileService.getLocataireByUserId(userId)
                 .map(locataire -> ResponseEntity.ok(locataireProfileMapper.toDTO(locataire)))
@@ -51,7 +51,7 @@ public class LocataireProfileController {
     }
 
     @GetMapping("/residence/{residenceId}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE') AND hasAuthority('READ-LOCATAIRE')")
     public ResponseEntity<List<LocataireProfileOutputDTO>> getLocatairesByResidence(
             @PathVariable Long residenceId) {
         List<LocataireProfileOutputDTO> locataires =
@@ -62,7 +62,7 @@ public class LocataireProfileController {
     }
 
     @GetMapping("/actifs")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE') AND hasAuthority('READ-LOCATAIRE')")
     public ResponseEntity<List<LocataireProfileOutputDTO>> getLocatairesActifs() {
         List<LocataireProfileOutputDTO> locataires =
                 locataireProfileService.getLocatairesActifs().stream()
@@ -72,7 +72,7 @@ public class LocataireProfileController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE') AND hasAuthority('CREATE-LOCATAIRE')")
     public ResponseEntity<?> createLocataireProfile(
             @Valid @RequestBody LocataireProfileInputDTO profileInputDTO) {
         try {
@@ -90,7 +90,7 @@ public class LocataireProfileController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE') AND hasAuthority('UPDATE-LOCATAIRE')")
     public ResponseEntity<?> updateLocataireProfile(@PathVariable Long id,
                                                     @Valid @RequestBody LocataireProfileUpdateDTO profileUpdateDTO) {
         try {
@@ -107,7 +107,7 @@ public class LocataireProfileController {
     }
 
     @PatchMapping("/{id}/statut/{statut}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE') AND hasAuthority('UPDATE-LOCATAIRE')")
     public ResponseEntity<?> changerStatut(@PathVariable Long id,
                                            @PathVariable String statut) {
         try {
@@ -123,7 +123,7 @@ public class LocataireProfileController {
     }
 
     @PatchMapping("/{id}/resilier")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE') AND hasAuthority('UPDATE-LOCATAIRE')")
     public ResponseEntity<?> resilierContrat(@PathVariable Long id) {
         try {
             locataireProfileService.resilierContrat(id);
@@ -134,7 +134,7 @@ public class LocataireProfileController {
     }
 
     @PatchMapping("/{id}/suspendre")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE') AND hasAuthority('UPDATE-LOCATAIRE')")
     public ResponseEntity<?> suspendreLocataire(@PathVariable Long id) {
         try {
             locataireProfileService.suspendreLocataire(id);
@@ -145,7 +145,7 @@ public class LocataireProfileController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasRole('SUPER_ADMIN') AND hasAuthority('DELETE-LOCATAIRE')")
     public ResponseEntity<?> deleteLocataireProfile(@PathVariable Long id) {
         try {
             locataireProfileService.deleteLocataireProfile(id);

@@ -31,7 +31,7 @@ public class MaintenanceController {
     private final MaintenancePhotoMapper maintenancePhotoMapper;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'TECHNICIEN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'TECHNICIEN') AND hasAuthority('READ-MAINTENANCE')")
     public ResponseEntity<List<MaintenanceOutputDTO>> getAllMaintenances() {
         List<MaintenanceOutputDTO> maintenances = maintenanceService.getAllMaintenances().stream()
                 .map(maintenanceMapper::toDTO)
@@ -40,7 +40,7 @@ public class MaintenanceController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'TECHNICIEN', 'LOCATAIRE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'TECHNICIEN', 'LOCATAIRE') AND hasAuthority('READ-MAINTENANCE')")
     public ResponseEntity<?> getMaintenanceById(@PathVariable Long id) {
         return maintenanceService.getMaintenanceById(id)
                 .map(maintenance -> ResponseEntity.ok(maintenanceMapper.toDTO(maintenance)))
@@ -48,7 +48,7 @@ public class MaintenanceController {
     }
 
     @GetMapping("/residence/{residenceId}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'TECHNICIEN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'TECHNICIEN') AND hasAuthority('READ-MAINTENANCE')")
     public ResponseEntity<List<MaintenanceOutputDTO>> getMaintenancesByResidence(
             @PathVariable Long residenceId) {
         List<MaintenanceOutputDTO> maintenances =
@@ -59,7 +59,7 @@ public class MaintenanceController {
     }
 
     @GetMapping("/statut/{statut}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'TECHNICIEN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'TECHNICIEN') AND hasAuthority('READ-MAINTENANCE')")
     public ResponseEntity<List<MaintenanceOutputDTO>> getMaintenancesByStatut(@PathVariable String statut) {
         try {
             Maintenance.Statut statutEnum = Maintenance.Statut.valueOf(statut);
@@ -74,7 +74,7 @@ public class MaintenanceController {
     }
 
     @GetMapping("/priorite/{priorite}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'TECHNICIEN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'TECHNICIEN') AND hasAuthority('READ-MAINTENANCE')")
     public ResponseEntity<List<MaintenanceOutputDTO>> getMaintenancesByPriorite(
             @PathVariable String priorite) {
         try {
@@ -90,7 +90,7 @@ public class MaintenanceController {
     }
 
     @GetMapping("/technicien/{technicienId}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'TECHNICIEN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'TECHNICIEN') AND hasAuthority('READ-MAINTENANCE')")
     public ResponseEntity<List<MaintenanceOutputDTO>> getMaintenancesByTechnicien(
             @PathVariable Long technicienId) {
         List<MaintenanceOutputDTO> maintenances =
@@ -101,7 +101,7 @@ public class MaintenanceController {
     }
 
     @GetMapping("/urgentes")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'TECHNICIEN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'TECHNICIEN') AND hasAuthority('READ-MAINTENANCE')")
     public ResponseEntity<List<MaintenanceOutputDTO>> getMaintenancesUrgentes() {
         List<MaintenanceOutputDTO> maintenances =
                 maintenanceService.getMaintenancesUrgentes().stream()
@@ -111,7 +111,7 @@ public class MaintenanceController {
     }
 
     @GetMapping("/en-cours")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'TECHNICIEN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'TECHNICIEN') AND hasAuthority('READ-MAINTENANCE')")
     public ResponseEntity<List<MaintenanceOutputDTO>> getMaintenancesEnCours() {
         List<MaintenanceOutputDTO> maintenances =
                 maintenanceService.getMaintenancesEnCours().stream()
@@ -121,7 +121,7 @@ public class MaintenanceController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'LOCATAIRE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'LOCATAIRE') AND hasAuthority('CREATE-MAINTENANCE')")
     public ResponseEntity<?> creerMaintenance(@Valid @RequestBody MaintenanceInputDTO maintenanceInputDTO) {
         try {
             Maintenance maintenance = maintenanceMapper.toEntity(maintenanceInputDTO);
@@ -138,7 +138,7 @@ public class MaintenanceController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE') AND hasAuthority('UPDATE-MAINTENANCE')")
     public ResponseEntity<?> updateMaintenance(@PathVariable Long id,
                                                @Valid @RequestBody MaintenanceUpdateDTO maintenanceUpdateDTO) {
         try {
@@ -155,7 +155,7 @@ public class MaintenanceController {
     }
 
     @PatchMapping("/{id}/assigner-technicien")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE') AND hasAuthority('ASSIGN-MAINTENANCE')")
     public ResponseEntity<?> assignerTechnicien(@PathVariable Long id,
                                                 @RequestParam Long technicienId) {
         try {
@@ -167,7 +167,7 @@ public class MaintenanceController {
     }
 
     @PatchMapping("/{id}/statut")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'TECHNICIEN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'TECHNICIEN') AND hasAuthority('UPDATE-MAINTENANCE')")
     public ResponseEntity<?> updateStatut(@PathVariable Long id,
                                           @RequestParam Maintenance.Statut statut) {
         try {
@@ -179,7 +179,7 @@ public class MaintenanceController {
     }
 
     @PostMapping("/{id}/photos")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'TECHNICIEN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'TECHNICIEN') AND hasAuthority('CREATE-MAINTENANCE')")
     public ResponseEntity<?> ajouterPhoto(@PathVariable Long id,
                                           @Valid @RequestBody MaintenancePhotoInputDTO photoInputDTO) {
         try {
@@ -196,7 +196,7 @@ public class MaintenanceController {
     }
 
     @DeleteMapping("/photos/{photoId}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE') AND hasAuthority('UPDATE-MAINTENANCE')")
     public ResponseEntity<?> supprimerPhoto(@PathVariable Long photoId) {
         try {
             maintenanceService.supprimerPhoto(photoId);
@@ -207,7 +207,7 @@ public class MaintenanceController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN') AND hasAuthority('DELETE-MAINTENANCE')")
     public ResponseEntity<?> deleteMaintenance(@PathVariable Long id) {
         try {
             maintenanceService.deleteMaintenance(id);

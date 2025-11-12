@@ -1,5 +1,6 @@
 package oi.projet.springboot.ImmobilierApp.Services;
 
+import oi.projet.springboot.ImmobilierApp.models.Permission;
 import oi.projet.springboot.ImmobilierApp.models.User;
 import oi.projet.springboot.ImmobilierApp.models.Role;
 import oi.projet.springboot.ImmobilierApp.repository.UserRepository;
@@ -12,6 +13,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -23,13 +25,19 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+        // 1. Charger l'utilisateur depuis la BD
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UsernameNotFoundException("Utilisateur non trouvé avec l'email : " + email));
+                .orElseThrow(() -> new UsernameNotFoundException("Utilisateur non trouvé"));
 
+        // 2. Vérifier si actif
         if (!user.getActive()) {
-            throw new RuntimeException("Le compte de l'utilisateur est désactivé");
+            throw new RuntimeException("Compte désactivé");
         }
 
+        // 3. Construire les authorities (rôles + permissions)
+        Collection<GrantedAuthority> authorities = getAuthorities(user.getRoles());
+
+        // 4. Retourner UserDetails Spring Security
         return new org.springframework.security.core.userdetails.User(
                 user.getEmail(),
                 user.getPassword(),
@@ -37,24 +45,37 @@ public class UserDetailsServiceImpl implements UserDetailsService {
                 true, // accountNonExpired
                 true, // credentialsNonExpired
                 true, // accountNonLocked
-                getAuthorities(user.getRoles())
+                authorities
         );
     }
 
-    private Collection<? extends GrantedAuthority> getAuthorities(Set<Role> roles) {
-        return roles.stream()
-                .flatMap(role -> {
-                    // Ajouter le rôle
-                    Set<GrantedAuthority> authorities = role.getPermissions().stream()
-                            .map(permission -> new SimpleGrantedAuthority(permission.getName()))
-                            .collect(Collectors.toSet());
+    /**
+     * Convertit les Roles et leurs Permissions en GrantedAuthority
+     *
+     * Exemple pour GESTIONNAIRE:
+     * Input: Set<Role> contenant [GESTIONNAIRE]
+     * Output: Set<GrantedAuthority> contenant:
+     *   - ROLE_GESTIONNAIRE
+     *   - READ-RESIDENCE
+     *   - UPDATE-RESIDENCE
+     *   - CREATE-PAIEMENT
+     *   - etc.
+     */
+    private Collection<GrantedAuthority> getAuthorities(Set<Role> roles) {
+        Set<GrantedAuthority> authorities = new HashSet<>();
 
-                    // Ajouter aussi le rôle lui-même
-                    authorities.add(new SimpleGrantedAuthority("ROLE_" + role.getName().name()));
+        for (Role role : roles) {
+            // Ajouter le rôle lui-même (préfixé par ROLE_)
+            authorities.add(new SimpleGrantedAuthority("ROLE_" + role.getName().name()));
 
-                    return authorities.stream();
-                })
-                .collect(Collectors.toSet());
+            // Ajouter toutes les permissions du rôle
+            for (Permission permission : role.getPermissions()) {
+                String authority = permission.getName()+"-"+permission.getResource(); // Ex: "CREATE-RESIDENCE"
+                authorities.add(new SimpleGrantedAuthority(authority));
+            }
+        }
+
+        return authorities;
     }
 
     public User loadUserEntityByEmail(String email) {

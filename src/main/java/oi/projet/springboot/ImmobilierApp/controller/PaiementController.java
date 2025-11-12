@@ -28,7 +28,7 @@ public class PaiementController {
     private final PaiementMapper paiementMapper;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE') AND hasAuthority('READ-PAIEMENT')")
     public ResponseEntity<List<PaiementOutputDTO>> getAllPaiements() {
         List<PaiementOutputDTO> paiements = paiementService.getAllPaiements().stream()
                 .map(paiementMapper::toDTO)
@@ -37,7 +37,7 @@ public class PaiementController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE', 'LOCATAIRE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE', 'LOCATAIRE') AND hasAuthority('READ-PAIEMENT')")
     public ResponseEntity<?> getPaiementById(@PathVariable Long id) {
         return paiementService.getPaiementById(id)
                 .map(paiement -> ResponseEntity.ok(paiementMapper.toDTO(paiement)))
@@ -45,7 +45,7 @@ public class PaiementController {
     }
 
     @GetMapping("/locataire/{locataireId}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE', 'LOCATAIRE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE', 'LOCATAIRE') AND hasAuthority('READ-PAIEMENT')")
     public ResponseEntity<List<PaiementOutputDTO>> getPaiementsByLocataire(@PathVariable Long locataireId) {
         List<PaiementOutputDTO> paiements = paiementService.getPaiementsByLocataire(locataireId).stream()
                 .map(paiementMapper::toDTO)
@@ -54,7 +54,7 @@ public class PaiementController {
     }
 
     @GetMapping("/residence/{residenceId}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE') AND hasAuthority('READ-PAIEMENT')")
     public ResponseEntity<List<PaiementOutputDTO>> getPaiementsByResidence(@PathVariable Long residenceId) {
         List<PaiementOutputDTO> paiements = paiementService.getPaiementsByResidence(residenceId).stream()
                 .map(paiementMapper::toDTO)
@@ -63,7 +63,7 @@ public class PaiementController {
     }
 
     @GetMapping("/mode/{modePaiement}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE') AND hasAuthority('READ-PAIEMENT')")
     public ResponseEntity<List<PaiementOutputDTO>> getPaiementsByMode(@PathVariable String modePaiement) {
         try {
             Paiement.method mode = Paiement.method.valueOf(modePaiement);
@@ -77,7 +77,7 @@ public class PaiementController {
     }
 
     @GetMapping("/statut/{statut}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE') AND hasAuthority('READ-PAIEMENT')")
     public ResponseEntity<List<PaiementOutputDTO>> getPaiementsByStatut(@PathVariable String statut) {
         try {
             Paiement.Statut statutEnum = Paiement.Statut.valueOf(statut);
@@ -93,7 +93,7 @@ public class PaiementController {
 
 
     @GetMapping("/mois/{mois}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE') AND hasAuthority('READ-PAIEMENT')")
     public ResponseEntity<List<PaiementOutputDTO>> getPaiementsByMois(@PathVariable String mois) {
         List<PaiementOutputDTO> paiements = paiementService.getPaiementsByMois(mois).stream()
                 .map(paiementMapper::toDTO)
@@ -102,7 +102,7 @@ public class PaiementController {
     }
 
     @GetMapping("/total/residence/{residenceId}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE') AND hasAuthority('READ-PAIEMENT')")
     public ResponseEntity<BigDecimal> getTotalByResidence(@PathVariable Long residenceId) {
         try {
             BigDecimal total = paiementService.getTotalPaiementsByResidence(residenceId);
@@ -113,7 +113,7 @@ public class PaiementController {
     }
 
     @GetMapping("/total/locataire/{locataireId}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE', 'LOCATAIRE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE', 'LOCATAIRE') AND hasAuthority('READ-PAIEMENT')")
     public ResponseEntity<BigDecimal> getTotalByLocataire(@PathVariable Long locataireId) {
         try {
             BigDecimal total = paiementService.getTotalPaiementsByLocataire(locataireId);
@@ -124,7 +124,7 @@ public class PaiementController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE', 'LOCATAIRE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'GESTIONNAIRE', 'COMPTABLE', 'LOCATAIRE') AND hasAuthority('CREATE-PAIEMENT')")
     public ResponseEntity<?> enregistrerPaiement(@Valid @RequestBody PaiementInputDTO paiementInputDTO) {
         try {
             Paiement paiement = paiementMapper.toEntity(paiementInputDTO);
@@ -142,7 +142,7 @@ public class PaiementController {
     }
 
     @PatchMapping("/{id}/valider")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'COMPTABLE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'COMPTABLE') AND hasAuthority('VALIDATE-PAIEMENT')")
     public ResponseEntity<?> validerPaiement(@PathVariable Long id,
                                              @RequestParam Long validateurId) {
         try {
@@ -154,7 +154,7 @@ public class PaiementController {
     }
 
     @PatchMapping("/{id}/rejeter")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'COMPTABLE')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'COMPTABLE') AND hasAuthority('UPDATE-PAIEMENT')")
     public ResponseEntity<?> rejeterPaiement(@PathVariable Long id) {
         try {
             Paiement paiement = paiementService.rejeterPaiement(id);
@@ -165,7 +165,7 @@ public class PaiementController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN') AND hasAuthority('DELETE-PAIEMENT')")
     public ResponseEntity<?> deletePaiement(@PathVariable Long id) {
         try {
             paiementService.deletePaiement(id);

@@ -23,6 +23,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -53,15 +54,29 @@ public class AuthController {
 
             User user = userDetailsService.loadUserEntityByEmail(loginRequest.getEmail());
 
-            // Récupérer les rôles
-            Set<String> roles = user.getRoles().stream()
+            // Récupérer les rôles ET les permissions
+            Set<String> rolesAndPermissions = new HashSet<>();
+
+            // Ajouter les rôles avec préfixe ROLE_
+            user.getRoles().forEach(role -> {
+                rolesAndPermissions.add("ROLE_" + role.getName().name());
+
+                // Ajouter toutes les permissions du rôle
+                role.getPermissions().forEach(permission -> {
+                    rolesAndPermissions.add(permission.getName()+"-"+permission.getResource());
+                });
+            });
+
+            // Générer le token avec le premier rôle
+            String firstRole = user.getRoles().stream()
+                    .findFirst()
                     .map(role -> role.getName().name())
-                    .collect(Collectors.toSet());
+                    .orElse("USER");
 
             String token = jwtUtils.generateToken(
                     user.getEmail(),
                     user.getId(),
-                    roles.iterator().next() // Premier rôle (ou adapter selon votre logique)
+                    firstRole
             );
 
             LoginResponseDTO response = new LoginResponseDTO(
@@ -70,7 +85,7 @@ public class AuthController {
                     user.getEmail(),
                     user.getNom(),
                     user.getPrenom(),
-                    roles
+                    rolesAndPermissions
             );
 
             return ResponseEntity.ok(response);

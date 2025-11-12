@@ -25,7 +25,7 @@ public class RoleController {
     private final RoleMapper roleMapper;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN') AND hasAuthority('READ-ROLE')")
     public ResponseEntity<List<RoleOutputDTO>> getAllRoles() {
         List<RoleOutputDTO> roles = roleService.getAllRoles().stream()
                 .map(roleMapper::toDTO)
@@ -34,7 +34,7 @@ public class RoleController {
     }
 
     @GetMapping("/active")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN') AND hasAuthority('READ-ROLE')")
     public ResponseEntity<List<RoleOutputDTO>> getActiveRoles() {
         List<RoleOutputDTO> roles = roleService.getActiveRoles().stream()
                 .map(roleMapper::toDTO)
@@ -43,7 +43,7 @@ public class RoleController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN') AND hasAuthority('READ-ROLE')")
     public ResponseEntity<?> getRoleById(@PathVariable Long id) {
         return roleService.getRoleById(id)
                 .map(role -> ResponseEntity.ok(roleMapper.toDTO(role)))
@@ -51,7 +51,7 @@ public class RoleController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasRole('SUPER_ADMIN') AND hasAuthority('CREATE-ROLE')")
     public ResponseEntity<?> createRole(@Valid @RequestBody RoleInputDTO roleInputDTO) {
         try {
             Role role = roleMapper.toEntity(roleInputDTO);
@@ -72,7 +72,7 @@ public class RoleController {
     }
 
     @PostMapping("/{roleId}/permissions/{permissionId}")
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasRole('SUPER_ADMIN') AND hasAuthority('ASSIGN-ROLE')")
     public ResponseEntity<?> assignPermission(@PathVariable Long roleId,
                                               @PathVariable Long permissionId) {
         try {
@@ -84,7 +84,7 @@ public class RoleController {
     }
 
     @DeleteMapping("/{roleId}/permissions/{permissionId}")
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasRole('SUPER_ADMIN') AND hasAuthority('UPDATE-ROLE')")
     public ResponseEntity<?> removePermission(@PathVariable Long roleId,
                                               @PathVariable Long permissionId) {
         try {
@@ -96,7 +96,7 @@ public class RoleController {
     }
 
     @PatchMapping("/{id}/activate")
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasRole('SUPER_ADMIN') AND hasAuthority('UPDATE-ROLE')")
     public ResponseEntity<?> activateRole(@PathVariable Long id) {
         try {
             roleService.activateRole(id);
@@ -107,7 +107,7 @@ public class RoleController {
     }
 
     @PatchMapping("/{id}/deactivate")
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasRole('SUPER_ADMIN') AND hasAuthority('UPDATE-ROLE')")
     public ResponseEntity<?> deactivateRole(@PathVariable Long id) {
         try {
             roleService.deactivateRole(id);
@@ -118,7 +118,7 @@ public class RoleController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasRole('SUPER_ADMIN') AND hasAuthority('DELETE-ROLE')")
     public ResponseEntity<?> deleteRole(@PathVariable Long id) {
         try {
             roleService.deleteRole(id);
